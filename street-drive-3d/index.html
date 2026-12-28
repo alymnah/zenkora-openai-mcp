@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>STREET DRIVE 3D — Garage</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#10151d;color:#fff;font-family:Arial,sans-serif;min-height:100vh}
+header{padding:20px 18px;background:linear-gradient(120deg,#17283a,#10151d);border-bottom:1px solid #2a3b4d}
+h1{margin:0;font-size:25px;letter-spacing:2px}header p{margin:7px 0 0;color:#9fb1c5;font-size:13px}
+main{max-width:900px;margin:auto;padding:16px}.preview{height:260px;border-radius:18px;background:radial-gradient(ellipse at 50% 75%,#526477 0,#243342 45%,#111923 78%);position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.road{position:absolute;bottom:0;left:0;width:100%;height:40px;background:#262c34;border-top:3px solid #929ba6}.road:after{content:"";position:absolute;left:0;right:0;top:18px;border-top:2px dashed #e6e2bd}
+.car{position:relative;width:220px;height:90px;filter:drop-shadow(0 14px 10px #0009);transition:transform .25s}
+.body{position:absolute;left:10px;right:10px;bottom:18px;height:42px;background:var(--paint,#e23e36);border-radius:28px 38px 15px 15px;box-shadow:inset 0 -8px #0002}
+.roof{position:absolute;left:62px;top:12px;width:105px;height:44px;background:var(--paint,#e23e36);border-radius:38px 45px 5px 5px;transform:skew(-10deg)}
+.window{position:absolute;left:76px;top:20px;width:78px;height:25px;background:linear-gradient(120deg,#b5d9e9,#345269);border-radius:18px 25px 3px 3px;z-index:2}
+.wheel{position:absolute;bottom:5px;width:42px;height:42px;border-radius:50%;background:#101215;border:8px solid #69737c;z-index:3}.wheel.a{left:35px}.wheel.b{right:35px}
+.light{position:absolute;right:13px;bottom:42px;width:13px;height:9px;background:#fff1ba;border-radius:5px;z-index:4}
+.info{display:flex;justify-content:space-between;align-items:center;margin:18px 2px 12px}.info strong{font-size:20px}.info span{color:#a8bacb;font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.item{padding:12px;border:1px solid #344454;background:#1a2531;color:#fff;border-radius:13px;text-align:left;cursor:pointer}
+.item.active{border:2px solid #44c4ff;background:#203648}.swatch{height:7px;width:45px;border-radius:9px;margin-bottom:9px}.item b{display:block;font-size:15px}.item small{color:#9eb0c2}
+.controls{display:flex;gap:10px;margin-top:16px}.controls button{flex:1;border:0;border-radius:12px;padding:14px;background:#30a9de;color:#07131b;font-weight:bold;font-size:15px}
+footer{color:#718399;text-align:center;font-size:11px;padding:20px}
+</style>
+</head>
+<body>
+<header><h1>STREET DRIVE 3D</h1><p>Выбери автомобиль для своей поездки</p></header>
+<main>
+<div class="preview">
+  <div class="car" id="car" style="--paint:#e23e36"><div class="roof"></div><div class="window"></div><div class="body"></div><div class="wheel a"></div><div class="wheel b"></div><div class="light"></div></div>
+  <div class="road"></div>
+</div>
+<div class="info"><strong id="name">Street Coupe</strong><span id="type">SPORT • УРОВЕНЬ 1</span></div>
+<div class="grid" id="cars">
+<button class="item active" data-i="0"><div class="swatch" style="background:#e23e36"></div><b>Street Coupe</b><small>Спортивная • Начальная</small></button>
+<button class="item" data-i="1"><div class="swatch" style="background:#208bd1"></div><b>Urban Sedan</b><small>Городская • Комфорт</small></button>
+<button class="item" data-i="2"><div class="swatch" style="background:#d9dce2"></div><b>Turbo GT</b><small>Спорт • Скорость</small></button>
+<button class="item" data-i="3"><div class="swatch" style="background:#28a36b"></div><b>Rally X</b><small>Ралли • Управляемость</small></button>
+<button class="item" data-i="4"><div class="swatch" style="background:#e6a52e"></div><b>Muscle V8</b><small>Мускул-кар • Мощность</small></button>
+<button class="item" data-i="5"><div class="swatch" style="background:#8c70d6"></div><b>Hyper Nova</b><small>Гиперкар • Премиум</small></button>
+</div>
+<div class="controls"><button id="prev">← Назад</button><button id="next">Следующая →</button></div>
+</main>
+<footer>Ранний прототип гаража • Модели автомобилей и 3D-мир будут добавляться следующими этапами</footer>
+<script>
+const cars=[
+{name:'Street Coupe',type:'SPORT • УРОВЕНЬ 1',color:'#e23e36'},
+{name:'Urban Sedan',type:'CITY • УРОВЕНЬ 1',color:'#208bd1'},
+{name:'Turbo GT',type:'SPORT • УРОВЕНЬ 2',color:'#d9dce2'},
+{name:'Rally X',type:'RALLY • УРОВЕНЬ 2',color:'#28a36b'},
+{name:'Muscle V8',type:'MUSCLE • УРОВЕНЬ 3',color:'#e6a52e'},
+{name:'Hyper Nova',type:'HYPER • УРОВЕНЬ 4',color:'#8c70d6'}
+];let current=0;
+function select(i){current=(i+cars.length)%cars.length;const c=cars[current];document.getElementById('name').textContent=c.name;document.getElementById('type').textContent=c.type;document.getElementById('car').style.setProperty('--paint',c.color);document.querySelectorAll('.item').forEach((e,n)=>e.classList.toggle('active',n===current));}
+document.querySelectorAll('.item').forEach((e)=>e.addEventListener('click',()=>select(+e.dataset.i)));
+document.getElementById('prev').onclick=()=>select(current-1);document.getElementById('next').onclick=()=>select(current+1);
+</script>
+</body></html>
