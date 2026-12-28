@@ -1,0 +1,10 @@
+{
+  "name": "street-drive-3d-online",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Browser 3D driving prototype with a 12-car market and WebSocket multiplayer",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" },
+  "dependencies": { "ws": "^8.18.0" }
+}

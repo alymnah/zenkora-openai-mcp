@@ -1,59 +1,60 @@
 <!doctype html>
-<html lang="ru">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>STREET DRIVE 3D — Garage</title>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>STREET DRIVE 3D Online</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#10151d;color:#fff;font-family:Arial,sans-serif;min-height:100vh}
-header{padding:20px 18px;background:linear-gradient(120deg,#17283a,#10151d);border-bottom:1px solid #2a3b4d}
-h1{margin:0;font-size:25px;letter-spacing:2px}header p{margin:7px 0 0;color:#9fb1c5;font-size:13px}
-main{max-width:900px;margin:auto;padding:16px}.preview{height:260px;border-radius:18px;background:radial-gradient(ellipse at 50% 75%,#526477 0,#243342 45%,#111923 78%);position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center}
-.road{position:absolute;bottom:0;left:0;width:100%;height:40px;background:#262c34;border-top:3px solid #929ba6}.road:after{content:"";position:absolute;left:0;right:0;top:18px;border-top:2px dashed #e6e2bd}
-.car{position:relative;width:220px;height:90px;filter:drop-shadow(0 14px 10px #0009);transition:transform .25s}
-.body{position:absolute;left:10px;right:10px;bottom:18px;height:42px;background:var(--paint,#e23e36);border-radius:28px 38px 15px 15px;box-shadow:inset 0 -8px #0002}
-.roof{position:absolute;left:62px;top:12px;width:105px;height:44px;background:var(--paint,#e23e36);border-radius:38px 45px 5px 5px;transform:skew(-10deg)}
-.window{position:absolute;left:76px;top:20px;width:78px;height:25px;background:linear-gradient(120deg,#b5d9e9,#345269);border-radius:18px 25px 3px 3px;z-index:2}
-.wheel{position:absolute;bottom:5px;width:42px;height:42px;border-radius:50%;background:#101215;border:8px solid #69737c;z-index:3}.wheel.a{left:35px}.wheel.b{right:35px}
-.light{position:absolute;right:13px;bottom:42px;width:13px;height:9px;background:#fff1ba;border-radius:5px;z-index:4}
-.info{display:flex;justify-content:space-between;align-items:center;margin:18px 2px 12px}.info strong{font-size:20px}.info span{color:#a8bacb;font-size:12px}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.item{padding:12px;border:1px solid #344454;background:#1a2531;color:#fff;border-radius:13px;text-align:left;cursor:pointer}
-.item.active{border:2px solid #44c4ff;background:#203648}.swatch{height:7px;width:45px;border-radius:9px;margin-bottom:9px}.item b{display:block;font-size:15px}.item small{color:#9eb0c2}
-.controls{display:flex;gap:10px;margin-top:16px}.controls button{flex:1;border:0;border-radius:12px;padding:14px;background:#30a9de;color:#07131b;font-weight:bold;font-size:15px}
-footer{color:#718399;text-align:center;font-size:11px;padding:20px}
-</style>
-</head>
-<body>
-<header><h1>STREET DRIVE 3D</h1><p>Выбери автомобиль для своей поездки</p></header>
-<main>
-<div class="preview">
-  <div class="car" id="car" style="--paint:#e23e36"><div class="roof"></div><div class="window"></div><div class="body"></div><div class="wheel a"></div><div class="wheel b"></div><div class="light"></div></div>
-  <div class="road"></div>
-</div>
-<div class="info"><strong id="name">Street Coupe</strong><span id="type">SPORT • УРОВЕНЬ 1</span></div>
-<div class="grid" id="cars">
-<button class="item active" data-i="0"><div class="swatch" style="background:#e23e36"></div><b>Street Coupe</b><small>Спортивная • Начальная</small></button>
-<button class="item" data-i="1"><div class="swatch" style="background:#208bd1"></div><b>Urban Sedan</b><small>Городская • Комфорт</small></button>
-<button class="item" data-i="2"><div class="swatch" style="background:#d9dce2"></div><b>Turbo GT</b><small>Спорт • Скорость</small></button>
-<button class="item" data-i="3"><div class="swatch" style="background:#28a36b"></div><b>Rally X</b><small>Ралли • Управляемость</small></button>
-<button class="item" data-i="4"><div class="swatch" style="background:#e6a52e"></div><b>Muscle V8</b><small>Мускул-кар • Мощность</small></button>
-<button class="item" data-i="5"><div class="swatch" style="background:#8c70d6"></div><b>Hyper Nova</b><small>Гиперкар • Премиум</small></button>
-</div>
-<div class="controls"><button id="prev">← Назад</button><button id="next">Следующая →</button></div>
-</main>
-<footer>Ранний прототип гаража • Модели автомобилей и 3D-мир будут добавляться следующими этапами</footer>
-<script>
-const cars=[
-{name:'Street Coupe',type:'SPORT • УРОВЕНЬ 1',color:'#e23e36'},
-{name:'Urban Sedan',type:'CITY • УРОВЕНЬ 1',color:'#208bd1'},
-{name:'Turbo GT',type:'SPORT • УРОВЕНЬ 2',color:'#d9dce2'},
-{name:'Rally X',type:'RALLY • УРОВЕНЬ 2',color:'#28a36b'},
-{name:'Muscle V8',type:'MUSCLE • УРОВЕНЬ 3',color:'#e6a52e'},
-{name:'Hyper Nova',type:'HYPER • УРОВЕНЬ 4',color:'#8c70d6'}
-];let current=0;
-function select(i){current=(i+cars.length)%cars.length;const c=cars[current];document.getElementById('name').textContent=c.name;document.getElementById('type').textContent=c.type;document.getElementById('car').style.setProperty('--paint',c.color);document.querySelectorAll('.item').forEach((e,n)=>e.classList.toggle('active',n===current));}
-document.querySelectorAll('.item').forEach((e)=>e.addEventListener('click',()=>select(+e.dataset.i)));
-document.getElementById('prev').onclick=()=>select(current-1);document.getElementById('next').onclick=()=>select(current+1);
-</script>
-</body></html>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;color:#fff;font-family:Arial,sans-serif}#game{position:fixed;inset:0}canvas{display:block}
+.panel{position:fixed;z-index:3;background:#111c;color:#fff;border:1px solid #ffffff25;border-radius:14px;padding:12px;backdrop-filter:blur(10px)}#top{top:12px;left:12px;right:12px;display:flex;align-items:center;justify-content:space-between;gap:8px}h1{font-size:15px;letter-spacing:1.5px;margin:0}small{color:#a9bdce}button{border:0;border-radius:10px;padding:10px 13px;font-weight:bold;background:#22a9e0;color:#06121a;cursor:pointer}button.secondary{background:#263b4b;color:#fff}#status{font-size:11px;color:#ffd36b}#market{right:12px;top:72px;width:min(340px,calc(100vw - 24px));max-height:68vh;overflow:auto;display:none}#market h2{margin:2px 0 10px;font-size:18px}.carrow{display:flex;align-items:center;gap:9px;padding:9px;margin:6px 0;border:1px solid #ffffff20;border-radius:10px}.swatch{width:42px;height:25px;border-radius:7px;flex-shrink:0}.carrow div:nth-child(2){flex:1}.carrow b{font-size:13px}.carrow small{display:block;font-size:11px;margin-top:3px}#players{left:12px;top:72px;font-size:12px}#hint{left:50%;bottom:12px;transform:translateX(-50%);white-space:nowrap;font-size:11px;color:#c9d7e2}#touch{position:fixed;z-index:4;bottom:60px;left:12px;right:12px;display:flex;justify-content:space-between;pointer-events:none}.pad{display:flex;gap:8px;pointer-events:auto}.pad button{width:54px;height:54px;border-radius:50%;font-size:20px;background:#142b3bd9;color:#fff;border:1px solid #ffffff40;touch-action:none}#chat{position:fixed;z-index:4;left:12px;bottom:125px;width:min(260px,65vw);display:flex;gap:5px}#chat input{min-width:0;flex:1;border:1px solid #ffffff40;border-radius:9px;padding:9px;background:#111c;color:#fff}#messages{position:fixed;left:12px;bottom:165px;z-index:3;font-size:11px;text-shadow:0 1px 4px #000;max-width:65vw;pointer-events:none}.hide{display:none!important}
+@media(min-width:800px){#touch{bottom:25px}.pad button{width:62px;height:62px}#chat{bottom:25px;left:50%;transform:translateX(-50%)}#messages{bottom:75px;left:50%;transform:translateX(-50%)}}
+</style></head><body><div id="game"></div>
+<div id="top" class="panel"><div><h1>STREET DRIVE 3D</h1><small id="wallet">Баланс: 5 000 CR</small></div><div id="status">● Подключение...</div><button id="marketBtn">Рынок</button></div>
+<div id="players" class="panel">Игроков рядом: <b id="count">1</b><br><small id="nick"></small></div>
+<div id="market" class="panel"><h2>Автомобильный рынок</h2><small>Покупай машины за игровые кредиты</small><div id="cars"></div><button class="secondary" id="closeMarket" style="width:100%;margin-top:8px">Закрыть</button></div>
+<div id="messages"></div><div id="chat"><input id="chatInput" maxlength="100" placeholder="Сообщение игрокам"><button id="send">➤</button></div>
+<div id="touch"><div class="pad"><button data-key="ArrowLeft">◀</button><button data-key="ArrowRight">▶</button></div><div class="pad"><button data-key="ArrowDown">▼</button><button data-key="ArrowUp">▲</button></div></div>
+<div id="hint" class="panel">WASD / стрелки — ехать · R — вернуть машину · Рынок — выбрать авто</div>
+<script type="module">
+import * as THREE from 'https://unpkg.com/three@0.160.0/build/three.module.js';
+const catalog=[
+{id:'coupe',name:'Street Coupe',price:0,color:0xe23e36,speed:24,desc:'Стартовый спорткар'},
+{id:'sedan',name:'Urban Sedan',price:1200,color:0x208bd1,speed:20,desc:'Комфортный городской'},
+{id:'hatch',name:'City Hatch',price:1800,color:0xf0c43c,speed:21,desc:'Лёгкий и манёвренный'},
+{id:'rally',name:'Rally X',price:3200,color:0x28a36b,speed:27,desc:'Для быстрых поворотов'},
+{id:'muscle',name:'Muscle V8',price:4500,color:0xe6a52e,speed:29,desc:'Мощный задний привод'},
+{id:'drift',name:'Drift S',price:5800,color:0xb75ad8,speed:28,desc:'Для скольжений'},
+{id:'taxi',name:'City Taxi',price:6500,color:0xf4d53b,speed:22,desc:'Знакомый городской стиль'},
+{id:'suv',name:'Trail SUV',price:7800,color:0x777f89,speed:23,desc:'Высокий кузов'},
+{id:'classic',name:'Classic 80',price:9000,color:0xc44e34,speed:25,desc:'Классика улиц'},
+{id:'gt',name:'Turbo GT',price:12000,color:0xd9dce2,speed:33,desc:'Турбо-спорткар'},
+{id:'electric',name:'Volt E',price:16000,color:0x43c7c4,speed:31,desc:'Электрическая тяга'},
+{id:'hyper',name:'Hyper Nova',price:25000,color:0x8c70d6,speed:39,desc:'Флагманский гиперкар'}
+];
+const saved=JSON.parse(localStorage.getItem('sd3-save')||'null')||{credits:5000,owned:['coupe'],car:'coupe'};
+let credits=saved.credits,owned=new Set(saved.owned),chosen=saved.car;
+const save=()=>{localStorage.setItem('sd3-save',JSON.stringify({credits,owned:[...owned],car:chosen}));document.querySelector('#wallet').textContent='Баланс: '+credits.toLocaleString('ru-RU')+' CR'};
+save();
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;document.querySelector('#game').appendChild(renderer.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9ac4dc);scene.fog=new THREE.Fog(0x9ac4dc,65,220);
+const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,300);
+scene.add(new THREE.HemisphereLight(0xdff2ff,0x59636c,2));const sun=new THREE.DirectionalLight(0xffffff,2.5);sun.position.set(-30,55,25);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);scene.add(sun);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(220,220),new THREE.MeshStandardMaterial({color:0x54835c}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+const mat=(c,r=.8)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
+const roadmat=mat(0x303941),lineMat=mat(0xe8dfad),buildingMats=[0x9daab4,0xd0b8a0,0x8399a8,0xb2b7bb].map(c=>mat(c));
+for(let k=-2;k<=2;k++){let road=new THREE.Mesh(new THREE.PlaneGeometry(220,12),roadmat);road.rotation.x=-Math.PI/2;road.position.set(0,.015,k*32);scene.add(road);let cross=new THREE.Mesh(new THREE.PlaneGeometry(12,220),roadmat);cross.rotation.x=-Math.PI/2;cross.position.set(k*32,.02,0);scene.add(cross);for(let p=-3;p<=3;p++){let dash=new THREE.Mesh(new THREE.BoxGeometry(5,.035,.18),lineMat);dash.position.set(p*10,.05,k*32);scene.add(dash);let dash2=new THREE.Mesh(new THREE.BoxGeometry(.18,.035,5),lineMat);dash2.position.set(k*32,.05,p*10);scene.add(dash2)}}
+for(let x=-4;x<=4;x++)for(let z=-4;z<=4;z++){if(Math.abs(x%2)===0&&Math.abs(z%2)===0){let h=5+((x*x+z*z)%4)*2,b=new THREE.Mesh(new THREE.BoxGeometry(10,h,10),buildingMats[(x+z+20)%4]);b.position.set(x*16,h/2,z*16);b.castShadow=true;b.receiveShadow=true;scene.add(b);let roof=new THREE.Mesh(new THREE.BoxGeometry(10.2,.3,10.2),mat(0x45515b));roof.position.set(x*16,h+.1,z*16);scene.add(roof)}}
+function makeCar(id){let spec=catalog.find(c=>c.id===id)||catalog[0],g=new THREE.Group(),body=new THREE.Mesh(new THREE.BoxGeometry(2.1,.65,4.1),mat(spec.color,.35));body.position.y=.85;body.castShadow=true;g.add(body);let cabin=new THREE.Mesh(new THREE.BoxGeometry(1.65,.65,1.9),mat(0x294657,.25));cabin.position.set(0,1.45,-.25);cabin.castShadow=true;g.add(cabin);for(let x of [-1,1])for(let z of [-1.35,1.35]){let w=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.22,16),mat(0x15191d));w.rotation.z=Math.PI/2;w.position.set(x, .48,z);g.add(w)}let lampmat=mat(0xfff0bd);for(let x of [-.7,.7]){let l=new THREE.Mesh(new THREE.BoxGeometry(.35,.18,.05),lampmat);l.position.set(x,.9,2.08);g.add(l)}return g}
+let player=makeCar(chosen);scene.add(player);player.position.set(0,0,0);let velocity=0,steer=0;const keys={};let lastSend=0;
+function setKey(k,v){keys[k]=v}addEventListener('keydown',e=>{setKey(e.key.toLowerCase(),true);if(e.key==='r'||e.key==='R'){player.position.set(0,0,0);player.rotation.y=0;velocity=0}});addEventListener('keyup',e=>setKey(e.key.toLowerCase(),false));
+document.querySelectorAll('[data-key]').forEach(b=>{let k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();setKey(k,true)});['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>setKey(k,false)))});
+function rebuild(){scene.remove(player);player=makeCar(chosen);scene.add(player);player.position.set(0,0,0);velocity=0} 
+function market(){let box=document.querySelector('#cars');box.innerHTML='';catalog.forEach(c=>{let row=document.createElement('div');row.className='carrow';let sw=document.createElement('div');sw.className='swatch';sw.style.background='#'+c.color.toString(16).padStart(6,'0');let info=document.createElement('div');info.innerHTML='<b>'+c.name+'</b><small>'+c.desc+' · '+c.speed+' км/ч</small>';let btn=document.createElement('button');let has=owned.has(c.id);btn.textContent=chosen===c.id?'Выбрана':has?'Выбрать':c.price.toLocaleString('ru-RU')+' CR';btn.disabled=chosen===c.id;btn.onclick=()=>{if(has){chosen=c.id;rebuild();market();save()}else if(credits>=c.price){credits-=c.price;owned.add(c.id);chosen=c.id;rebuild();market();save()}else btn.textContent='Не хватает CR'};row.append(sw,info,btn);box.append(row)})}
+document.querySelector('#marketBtn').onclick=()=>{market();document.querySelector('#market').style.display='block'};document.querySelector('#closeMarket').onclick=()=>document.querySelector('#market').style.display='none';
+const peers=new Map();let ws=null,playerId='local-'+Math.random().toString(36).slice(2);document.querySelector('#nick').textContent='ID: '+playerId.slice(-6);
+const params=new URLSearchParams(location.search),server=params.get('server')||((location.protocol==='https:'?'wss://':'ws://')+location.host);
+function connect(){if(location.protocol==='file:'){document.querySelector('#status').textContent='● Одиночный режим';return}try{ws=new WebSocket(server)}catch(e){offline();return}ws.onopen=()=>{document.querySelector('#status').textContent='● Онлайн';ws.send(JSON.stringify({type:'hello',name:'Driver'}))};ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch{return}if(m.type==='state'){let alive=new Set();m.players.forEach(p=>{if(p.id===playerId)return;alive.add(p.id);let obj=peers.get(p.id);if(!obj){obj=makeCar(p.car||'coupe');scene.add(obj);peers.set(p.id,obj)}obj.position.set(p.x||0,0,p.z||0);obj.rotation.y=p.ry||0});for(let [id,obj] of peers)if(!alive.has(id)){scene.remove(obj);peers.delete(id)}document.querySelector('#count').textContent=String(m.players.length)}};ws.onclose=offline;ws.onerror=offline}
+function offline(){if(!ws||ws.readyState!==1)document.querySelector('#status').textContent='● Оффлайн · локальная поездка'}
+connect();
+function say(t){let el=document.createElement('div');el.textContent=t;document.querySelector('#messages').append(el);setTimeout(()=>el.remove(),5000)}
+document.querySelector('#send').onclick=()=>{let input=document.querySelector('#chatInput'),t=input.value.trim();if(!t)return;if(ws?.readyState===1)ws.send(JSON.stringify({type:'chat',text:t}));else say('Вы: '+t);input.value=''};document.querySelector('#chatInput').addEventListener('keydown',e=>{if(e.key==='Enter')document.querySelector('#send').click()});
+if(ws)ws.addEventListener('message',e=>{try{let m=JSON.parse(e.data);if(m.type==='chat')say(m.name+': '+m.text)}catch{}});
+let prev=performance.now();function animate(now){requestAnimationFrame(animate);let dt=Math.min((now-prev)/1000,.05);prev=now;let forward=keys.w||keys.arrowup||keys.ArrowUp,back=keys.s||keys.arrowdown||keys.ArrowDown,left=keys.a||keys.arrowleft||keys.ArrowLeft,right=keys.d||keys.arrowright||keys.ArrowRight;let spec=catalog.find(c=>c.id===chosen)||catalog[0];if(forward)velocity=Math.min(spec.speed/3,velocity+18*dt);else if(back)velocity=Math.max(-spec.speed/7,velocity-22*dt);else velocity*=Math.pow(.94,dt*60);if(left)player.rotation.y+=2.1*dt*Math.sign(velocity||1);if(right)player.rotation.y-=2.1*dt*Math.sign(velocity||1);player.position.x+=Math.sin(player.rotation.y)*velocity*dt;player.position.z+=Math.cos(player.rotation.y)*velocity*dt;player.position.x=THREE.MathUtils.clamp(player.position.x,-105,105);player.position.z=THREE.MathUtils.clamp(player.position.z,-105,105);let target=new THREE.Vector3(player.position.x-Math.sin(player.rotation.y)*8,5.5,player.position.z-Math.cos(player.rotation.y)*8);camera.position.lerp(target,.09);camera.lookAt(player.position.x,1,player.position.z);if(ws?.readyState===1&&now-lastSend>80){ws.send(JSON.stringify({type:'move',x:player.position.x,z:player.position.z,ry:player.rotation.y,car:chosen}));lastSend=now}renderer.render(scene,camera)}requestAnimationFrame(animate);
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+</script></body></html>
