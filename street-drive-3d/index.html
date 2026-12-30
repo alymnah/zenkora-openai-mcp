@@ -38,11 +38,29 @@ save();
 const mobileDevice=matchMedia('(pointer:coarse)').matches||innerWidth<900;const cores=navigator.hardwareConcurrency||4;const renderer=new THREE.WebGLRenderer({antialias:!mobileDevice,powerPreference:'high-performance',alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,mobileDevice?1.35:1.75));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;document.querySelector('#game').appendChild(renderer.domElement);
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9ac4dc);scene.fog=new THREE.Fog(0x9ac4dc,65,220);
 const camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,300);
-scene.add(new THREE.HemisphereLight(0xdff2ff,0x59636c,2));const sun=new THREE.DirectionalLight(0xffffff,2.5);sun.position.set(-30,55,25);sun.castShadow=true;sun.shadow.mapSize.set(mobileDevice?768:cores>4?1536:1024,mobileDevice?768:cores>4?1536:1024);sun.shadow.camera.left=-75;sun.shadow.camera.right=75;sun.shadow.camera.top=75;sun.shadow.camera.bottom=-75;sun.shadow.bias=-0.00025;scene.add(sun);
+scene.add(new THREE.HemisphereLight(0xdff2ff,0x59636c,2));const sun=new THREE.DirectionalLight(0xfff1d6,3.1);sun.position.set(-75,85,55);sun.target.position.set(0,0,0);sun.castShadow=true;sun.shadow.mapSize.set(mobileDevice?1024:cores>4?2048:1536,mobileDevice?1024:cores>4?2048:1536);sun.shadow.camera.left=-115;sun.shadow.camera.right=115;sun.shadow.camera.top=115;sun.shadow.camera.bottom=-115;sun.shadow.camera.near=1;sun.shadow.camera.far=220;sun.shadow.bias=-0.00018;sun.shadow.normalBias=.025;scene.add(sun,sun.target);const sunDisc=new THREE.Mesh(new THREE.SphereGeometry(5,24,16),new THREE.MeshBasicMaterial({color:0xffe7a3}));sunDisc.position.copy(sun.position);scene.add(sunDisc);
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(220,220),new THREE.MeshStandardMaterial({color:0x657b57,roughness:1}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
 const mat=(c,r=.8)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
 const roadmat=mat(0x303941),lineMat=mat(0xe8dfad),buildingMats=[0x9daab4,0xd0b8a0,0x8399a8,0xb2b7bb].map(c=>mat(c));
-for(let k=-2;k<=2;k++){let road=new THREE.Mesh(new THREE.PlaneGeometry(220,12),roadmat);road.rotation.x=-Math.PI/2;road.position.set(0,.015,k*32);scene.add(road);let cross=new THREE.Mesh(new THREE.PlaneGeometry(12,220),roadmat);cross.rotation.x=-Math.PI/2;cross.position.set(k*32,.02,0);scene.add(cross);for(let p=-3;p<=3;p++){let dash=new THREE.Mesh(new THREE.BoxGeometry(5,.035,.18),lineMat);dash.position.set(p*10,.05,k*32);scene.add(dash);let dash2=new THREE.Mesh(new THREE.BoxGeometry(.18,.035,5),lineMat);dash2.position.set(k*32,.05,p*10);scene.add(dash2)}}
+// Exactly two main roads and five smaller connecting streets.
+function makeRoad(x,z,length,width,alongX=true,main=false){
+ const road=new THREE.Mesh(new THREE.PlaneGeometry(alongX?length:width,alongX?width:length),roadmat);
+ road.rotation.x=-Math.PI/2;road.position.set(x,.018,z);road.receiveShadow=true;scene.add(road);
+ const dashLen=main?6:3.2,step=main?13:9;
+ for(let p=-length/2+step/2;p<length/2-step/2;p+=step){
+  const dash=new THREE.Mesh(new THREE.BoxGeometry(alongX?dashLen:.16,.035,alongX?.16:dashLen),lineMat);
+  dash.position.set(x+(alongX?p:0),.045,z+(alongX?0:p));scene.add(dash);
+ }
+}
+// Main avenues: one east-west and one north-south.
+makeRoad(0,0,220,14,true,true);
+makeRoad(0,0,220,14,false,true);
+// Five smaller streets branching off the main avenues.
+makeRoad(-48,25,78,7,false,false);
+makeRoad(48,-25,78,7,false,false);
+makeRoad(-25,-48,78,7,true,false);
+makeRoad(25,48,78,7,true,false);
+makeRoad(72,68,58,7,false,false);
 
 function cityBox(parent,w,h,d,color,x,y,z,rough=.8){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(color,rough));o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
 function addWindow(parent,x,y,z,w=1.05,h=1.25,front=true){
