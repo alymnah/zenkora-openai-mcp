@@ -152,6 +152,7 @@ function loadCLSModel(){
 }
 async function installCLSModel(target){
  if(chosen!=='coupe'||target.userData.realCLS)return;
+ target.visible=false;
  try{
   const source=await loadCLSModel();
   if(target!==player||chosen!=='coupe')return;
@@ -165,8 +166,8 @@ async function installCLSModel(target){
   model.scale.setScalar(4.65/Math.max(size.x,size.z));
   box.setFromObject(model);const center=box.getCenter(new THREE.Vector3());
   model.position.set(-center.x,-box.min.y,-center.z);
-  target.clear();target.add(model);target.userData.realCLS=true;
- }catch(err){console.error('CLS model load failed',err);document.querySelector('#status').textContent='● Ошибка загрузки модели'}
+  target.clear();target.add(model);target.userData.realCLS=true;target.visible=true;
+ }catch(err){target.visible=true;console.error('CLS model load failed',err);document.querySelector('#status').textContent='● Ошибка загрузки модели'}
 }
 installCLSModel(player);
 function setKey(k,v){keys[k]=v}addEventListener('keydown',e=>{setKey(e.key.toLowerCase(),true);if(e.key==='r'||e.key==='R'){player.position.set(0,0,0);player.rotation.y=0;velocity=0}});addEventListener('keyup',e=>setKey(e.key.toLowerCase(),false));
