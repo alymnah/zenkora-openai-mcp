@@ -244,17 +244,31 @@ let clsModelPromise=null;
 function loadCLSModel(){
  if(!clsModelPromise)clsModelPromise=(async()=>{
   const response=await fetch('./mercedes-_benz_cls_63s_amg.zip');
-  if(!response.ok)throw new Error('Не удалось загрузить архив Mercedes');
+  if(!response.ok)throw new Error('Не удалось загрузить архив Mercedes: HTTP '+response.status);
   const zip=await JSZip.loadAsync(await response.arrayBuffer());
-  const gltf=JSON.parse(await zip.file('scene.gltf').async('string'));
+  const gltfPath=Object.keys(zip.files).find(n=>!zip.files[n].dir&&n.toLowerCase().endsWith('scene.gltf'));
+  if(!gltfPath)throw new Error('В архиве не найден scene.gltf');
+  const root=gltfPath.slice(0,gltfPath.lastIndexOf('/')+1);
+  const gltf=JSON.parse(await zip.file(gltfPath).async('string'));
+  const resolveZipPath=uri=>{
+   if(!uri||/^(data:|blob:|https?:)/i.test(uri))return null;
+   let clean=decodeURIComponent(uri.split('?')[0]).replace(/^\.\//,'');
+   const candidates=[root+clean,clean,root+clean.replace(/^\.\.\//,'')];
+   for(const name of candidates)if(zip.file(name))return name;
+   const suffix='/'+clean.replace(/^\.\.\//,'');
+   return Object.keys(zip.files).find(n=>!zip.files[n].dir&&(n===clean||n.endsWith(suffix)))||null;
+  };
   const urls={};
-  for(const name of ['scene.bin',...(gltf.images||[]).map(i=>i.uri)]){
-   const entry=zip.file(name);if(!entry)continue;
-   const blob=await entry.async('blob');
-   urls[name]=URL.createObjectURL(blob);
+  const resources=[...(gltf.buffers||[]),...(gltf.images||[])];
+  for(const item of resources){
+   if(!item.uri||/^(data:|blob:|https?:)/i.test(item.uri))continue;
+   const path=resolveZipPath(item.uri);
+   if(!path)throw new Error('Не найдена текстура/модель в архиве: '+item.uri);
+   const blob=await zip.file(path).async('blob');
+   const mime=/\.png$/i.test(path)?'image/png':/\.jpe?g$/i.test(path)?'image/jpeg':/\.bin$/i.test(path)?'application/octet-stream':'application/octet-stream';
+   const url=URL.createObjectURL(new Blob([blob],{type:mime}));
+   urls[item.uri]=url;item.uri=url;
   }
-  gltf.buffers.forEach(b=>{if(urls[b.uri])b.uri=urls[b.uri]});
-  gltf.images.forEach(i=>{if(urls[i.uri])i.uri=urls[i.uri]});
   const loader=new GLTFLoader();
   return await new Promise((resolve,reject)=>loader.parse(JSON.stringify(gltf),'',g=>resolve(g.scene),reject));
  })();
@@ -276,7 +290,7 @@ async function installCLSModel(target){
   box.setFromObject(model);const center=box.getCenter(new THREE.Vector3());
   model.position.set(-center.x,-box.min.y,-center.z);
   target.clear();target.add(model);target.userData.realCLS=true;target.visible=true;
- }catch(err){target.visible=true;console.error('CLS model load failed',err);document.querySelector('#status').textContent='● Ошибка загрузки модели'}
+ }catch(err){target.visible=true;console.error('CLS model load failed',err);document.querySelector('#status').textContent='● CLS не загрузился: '+(err?.message||'ошибка');say('Ошибка CLS: '+(err?.message||'проверь архив модели'))}
 }
 installCLSModel(player);
 function setKey(k,v){keys[k]=v}addEventListener('keydown',e=>{setKey(e.key.toLowerCase(),true);if(e.key==='r'||e.key==='R'){player.position.set(0,0,0);player.rotation.y=0;velocity=0}});addEventListener('keyup',e=>setKey(e.key.toLowerCase(),false));
