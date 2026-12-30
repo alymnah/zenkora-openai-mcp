@@ -44,6 +44,80 @@ const mat=(c,r=.8)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
 const roadmat=mat(0x303941),lineMat=mat(0xe8dfad),buildingMats=[0x9daab4,0xd0b8a0,0x8399a8,0xb2b7bb].map(c=>mat(c));
 for(let k=-2;k<=2;k++){let road=new THREE.Mesh(new THREE.PlaneGeometry(220,12),roadmat);road.rotation.x=-Math.PI/2;road.position.set(0,.015,k*32);scene.add(road);let cross=new THREE.Mesh(new THREE.PlaneGeometry(12,220),roadmat);cross.rotation.x=-Math.PI/2;cross.position.set(k*32,.02,0);scene.add(cross);for(let p=-3;p<=3;p++){let dash=new THREE.Mesh(new THREE.BoxGeometry(5,.035,.18),lineMat);dash.position.set(p*10,.05,k*32);scene.add(dash);let dash2=new THREE.Mesh(new THREE.BoxGeometry(.18,.035,5),lineMat);dash2.position.set(k*32,.05,p*10);scene.add(dash2)}}
 for(let x=-4;x<=4;x++)for(let z=-4;z<=4;z++){if(Math.abs(x%2)===0&&Math.abs(z%2)===0){let h=5+((x*x+z*z)%4)*2,b=new THREE.Mesh(new THREE.BoxGeometry(10,h,10),buildingMats[(x+z+20)%4]);b.position.set(x*16,h/2,z*16);b.castShadow=true;b.receiveShadow=true;scene.add(b);let roof=new THREE.Mesh(new THREE.BoxGeometry(10.2,.3,10.2),mat(0x45515b));roof.position.set(x*16,h+.1,z*16);scene.add(roof)}}
+function cityBox(parent,w,h,d,color,x,y,z,rough=.8){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(color,rough));o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
+function addWindow(parent,x,y,z,w=1.05,h=1.25,front=true){
+ const frame=mat(0x263642,.45),glass=new THREE.MeshStandardMaterial({color:0x6c9eb5,metalness:.35,roughness:.18,emissive:0x152b38,emissiveIntensity:.35});
+ const pane=new THREE.Mesh(new THREE.BoxGeometry(w,h,.09),glass);pane.position.set(x,y,z);parent.add(pane);
+ const bar=new THREE.Mesh(new THREE.BoxGeometry(w+.12,.09,.13),frame);bar.position.set(x,y-h/2,z+.05);parent.add(bar);
+ const sill=new THREE.Mesh(new THREE.BoxGeometry(.08,h+.12,.12),frame);sill.position.set(x-w/2,y,z+.05);parent.add(sill);sill.clone().position.x=x+w/2;parent.add(sill.clone());
+}
+function detailedBuilding(x,z,w,h,d,color,floors=3){
+ const g=new THREE.Group();g.position.set(x,0,z);cityBox(g,w,h,d,color,0,h/2,0);
+ cityBox(g,w+.35,.35,d+.35,0x29343d,0,h+.12,0);
+ const cols=Math.max(2,Math.floor(w/2.8)),rows=Math.max(1,floors);
+ for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
+  const wx=-w/2+(c+.5)*w/cols,wy=1.4+r*(h-2)/rows;
+  addWindow(g,wx,wy,d/2+.055,Math.min(1.15,w/cols*.58),Math.min(1.3,(h-1)/rows*.48));
+ }
+ for(let r=0;r<rows;r++)cityBox(g,w+.08,.12,.18,0x56636b,0,1.05+r*(h-1)/rows,d/2+.12);
+ scene.add(g);return g;
+}
+for(let x=-4;x<=4;x++)for(let z=-4;z<=4;z++){
+ if(Math.abs(x%2)===0&&Math.abs(z%2)===0){
+  const h=9+((x*x+z*z)%5)*3,w=10+((x+z+20)%2)*2;
+  detailedBuilding(x*16,z*16,w,h,10, [0x899eaa,0xb8b9b2,0x9aabb5,0xb7a28e][(x+z+40)%4],Math.max(2,Math.floor(h/3)));
+ }
+}
+// Large glass office towers
+for(const p of [{x:48,z:48,h:34,c:0x526f80},{x:-48,z:-48,h:29,c:0x657f8d},{x:48,z:-48,h:25,c:0x8a9da5}]){
+ const tower=detailedBuilding(p.x,p.z,19,p.h,17,p.c,Math.floor(p.h/3));
+ cityBox(tower,19.5,.5,17.5,0x263640,0,p.h+.35,0);
+ for(let y=3;y<p.h-1;y+=3)cityBox(tower,19.15,.1,17.15,0x9ab7c4,0,y,8.62);
+}
+// One large fuel station with canopy, pumps, shop and signage
+{
+ const g=new THREE.Group();g.position.set(48,0,16);
+ cityBox(g,27,.18,19,0x454d53,0,.12,0);
+ cityBox(g,11,5,8,0xe4e8e7,-7,2.6,-4);
+ cityBox(g,11,.35,8,0xd51f2a,-7,5.25,-4);
+ cityBox(g,20,.45,12,0xe7edf0,2,5.2,1);
+ cityBox(g,20,.25,12,0xc91f2a,2,5.48,1);
+ for(let i=0;i<3;i++){cityBox(g,.8,2.1,.8,0xe8e9e5,-4+i*6,1.2,1);cityBox(g,.85,.65,.12,0x16a7d1,-4+i*6,2,1.43)}
+ for(let i=0;i<4;i++)addWindow(g,-10+i*2.1,3.1,.08,1.45,1.5);
+ cityBox(g,4,1.3,.2,0x173b4c, -7,6.2,-4);cityBox(g,3.4,.25,.22,0xf6f6f0,-7,6.2,-3.86);
+ scene.add(g);
+}
+// Construction site: fenced lot, unfinished concrete frame, crane, materials
+{
+ const g=new THREE.Group();g.position.set(-48,0,16);
+ cityBox(g,30,.2,25,0x8b8173,0,.12,0);
+ const fence=mat(0xd2a44e);
+ for(let x=-14;x<=14;x+=2)cityBox(g,.12,1.7,.12,0x4b555a,x,.95,12);
+ cityBox(g,30,.12,.12,0xe0ad4e,0,1.65,12);
+ cityBox(g,12,.35,10,0x858b8c,-4,.4,-4);
+ for(let x=-9;x<=1;x+=5)for(let z=-8;z<=0;z+=8){cityBox(g,.5,9,.5,0x9b9e9b,x,4.5,z);cityBox(g,5,.4,.5,0xb4b6b2,x+2.5,8.8,z)}
+ cityBox(g,.35,15,.35,0xd6a52e,8,7.5,-4);cityBox(g,13,.28,.3,0xd6a52e,8,14.8,-4);cityBox(g,4,.18,.2,0x343a3e,3,14.45,-4);
+ for(let i=0;i<4;i++)cityBox(g,2,.8,1.4,0x777d7f,-11+i*3,.6,5);
+ scene.add(g);
+}
+// Open-air car market with exactly ten marked display/parking bays
+{
+ const g=new THREE.Group();g.position.set(16,0,48);
+ cityBox(g,30,.2,24,0x505b60,0,.12,0);
+ cityBox(g,30,.3,3,0x263b48,0,2,-10);
+ cityBox(g,30,.25,2,0x1aa4d1,0,3.1,-10);
+ cityBox(g,8,3.4,.25,0x172a34,0,4.7,-11.2);
+ for(let i=0;i<10;i++){
+  const x=-13.5+(i%5)*6.7,z=i<5?1.5:8.2;
+  cityBox(g,5.7,.035,5.6,0xd9d6bd,x,.25,z);
+  for(const dx of [-2.75,2.75])for(const dz of [-2.7,2.7])cityBox(g,.12,.07,.12,0xf4f0d9,x+dx,.3,z+dz);
+  const sign=cityBox(g,1.2,.7,.12,0x18303a,x,1.15,z-2.5);sign.userData.bay=i+1;
+ }
+ for(let i=0;i<5;i++){cityBox(g,5.3,2.4,3.2,[0x347e9b,0x477e65,0x9a714a,0x8b5664,0x657c92][i],-12+i*6,1.4,-5)}
+ cityBox(g,30,.12,.25,0x19a9d6,0,3.25,-11);
+ scene.add(g);
+}
+
 function makeCar(id){
 const spec=catalog.find(c=>c.id===id)||catalog[0],g=new THREE.Group();
 const paint=new THREE.MeshPhysicalMaterial({color:spec.color,metalness:.72,roughness:.2,clearcoat:1}),dark=mat(0x080d12,.4),rubber=mat(0x080a0d,.95),chrome=new THREE.MeshStandardMaterial({color:0xc8d0d6,metalness:.92,roughness:.2}),glass=new THREE.MeshPhysicalMaterial({color:0x102a3b,metalness:.2,roughness:.08,transparent:true,opacity:.72,side:THREE.DoubleSide}),led=new THREE.MeshStandardMaterial({color:0xeaf6ff,emissive:0xbadfff,emissiveIntensity:2}),red=new THREE.MeshStandardMaterial({color:0xff1528,emissive:0xc50018,emissiveIntensity:1.8});
