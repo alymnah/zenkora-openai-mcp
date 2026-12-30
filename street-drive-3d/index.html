@@ -94,8 +94,40 @@ for(let x of [-.69,.69]){
  part(new THREE.BoxGeometry(.42,.14,.075),tail,x,.91,-2.09);
  part(new THREE.BoxGeometry(.2,.045,.045),mat(0xffe4e4),x,.99,-2.13);
  part(new THREE.BoxGeometry(.12,.06,.045),mat(0xffa52b),x*1.39,.88,2.06);
+ // Wheel-arch lips and realistic side repeater.
+ let arch=part(new THREE.TorusGeometry(.48,.055,10,40),dark,x*1.012,.49,1.34);arch.rotation.y=Math.PI/2;
+ let archRear=part(new THREE.TorusGeometry(.48,.055,10,40),dark,x*1.012,.49,-1.34);archRear.rotation.y=Math.PI/2;
+ part(new THREE.BoxGeometry(.055,.045,.22),mat(0xffb32b),x*1.04,.94,.2);
 }
-part(new THREE.BoxGeometry(1.3,.07,.1),dark,0,.54,-2.12);
+// Cabin interior visible through the glazing.
+const cabin=mat(0x171d24,.9),seatMat=mat(0x252c34,.82),stitch=mat(0x777f87,.65);
+part(new THREE.BoxGeometry(1.35,.12,1.85),cabin,0,1.04,0);
+for(let z of [-.55,.58]){
+ for(let x of [-.43,.43]){
+  part(new THREE.BoxGeometry(.48,.55,.48),seatMat,x,1.24,z);
+  let back=part(new THREE.BoxGeometry(.48,.62,.16),seatMat,x,1.55,z-.13);back.rotation.x=-.08;
+  part(new THREE.BoxGeometry(.3,.035,.025),stitch,x,1.58,z-.22);
+ }
+}
+part(new THREE.BoxGeometry(1.25,.12,.28),cabin,0,1.31,.88); // dashboard
+let wheel=part(new THREE.TorusGeometry(.19,.025,10,28),dark,-.43,1.43,.48);wheel.rotation.y=Math.PI/2;
+part(new THREE.BoxGeometry(.22,.1,.16),dark,.4,1.43,.48);
+ // Windshield wipers, door handles and mirror glass.
+for(let x of [-.43,.43]){
+ let wiper=part(new THREE.BoxGeometry(.025,.018,.72),dark,x,.99,1.17);wiper.rotation.x=-.12;
+ let mirror=part(new THREE.BoxGeometry(.18,.12,.24),dark,x*1.18,1.31,.78);
+ part(new THREE.BoxGeometry(.025,.075,.16),chrome,x*1.18,1.31,.78);
+ part(new THREE.BoxGeometry(.025,.04,.15),chrome,x*1.025,1.12,-.15);
+}
+// Number plates, reverse lamps, reflectors and exhaust finishers.
+part(new THREE.BoxGeometry(.62,.12,.025),mat(0xe7edf0),0,.69,2.19);
+part(new THREE.BoxGeometry(.62,.12,.025),mat(0xe7edf0),0,.69,-2.19);
+part(new THREE.BoxGeometry(.16,.045,.035),mat(0xffffff),-.35,.82,-2.18);
+part(new THREE.BoxGeometry(.16,.045,.035),mat(0xffffff),.35,.82,-2.18);
+part(new THREE.BoxGeometry(.09,.08,.13),chrome,-.55,.55,-2.19);
+part(new THREE.BoxGeometry(.09,.08,.13),chrome,.55,.55,-2.19);
+part(new THREE.BoxGeometry(1.15,.035,.12),chrome,0,.51,-1.93);
+
 part(new THREE.BoxGeometry(.42,.055,.12),chrome,-.48,.53,-2.17);
 part(new THREE.BoxGeometry(.42,.055,.12),chrome,.48,.53,-2.17);
 return g
