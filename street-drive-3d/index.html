@@ -32,7 +32,7 @@ const catalog=[
 {id:'hyper',name:'Hyper Nova',price:25000,color:0x8c70d6,speed:39,desc:'Флагманский гиперкар'}
 ];
 const saved=JSON.parse(localStorage.getItem('sd3-save')||'null')||{credits:5000,owned:['coupe'],car:'coupe'};
-let credits=saved.credits,owned=new Set(saved.owned),chosen=saved.car;
+let credits=saved.credits,owned=new Set(['coupe']),chosen='coupe';
 const save=()=>{localStorage.setItem('sd3-save',JSON.stringify({credits,owned:[...owned],car:chosen}));document.querySelector('#wallet').textContent='Баланс: '+credits.toLocaleString('ru-RU')+' CR'};
 save();
 const mobileDevice=matchMedia('(pointer:coarse)').matches||innerWidth<900;const cores=navigator.hardwareConcurrency||4;const renderer=new THREE.WebGLRenderer({antialias:!mobileDevice,powerPreference:'high-performance',alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,mobileDevice?1.35:1.75));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;document.querySelector('#game').appendChild(renderer.domElement);
