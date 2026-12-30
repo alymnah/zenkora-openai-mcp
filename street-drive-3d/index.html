@@ -14,6 +14,8 @@
 <div id="hint" class="panel">WASD / стрелки — ехать · R — вернуть машину · Рынок — выбрать авто</div>
 <script type="module">
 import * as THREE from 'https://unpkg.com/three@0.160.0/build/three.module.js';
+import { GLTFLoader } from 'https://unpkg.com/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
+import JSZip from 'https://cdn.jsdelivr.net/npm/jszip@3.10.1/+esm';
 const catalog=[
 {id:'coupe',name:'Mercedes-Benz CLS 63 AMG',price:0,color:0x111318,speed:24,desc:'Чёрный спортивный седан AMG'},
 {id:'sedan',name:'Urban Sedan',price:1200,color:0x208bd1,speed:20,desc:'Комфортный городской'},
@@ -126,9 +128,49 @@ part(new THREE.BoxGeometry(.48,.11,.035),mat(0xe9edf0),0,.7,2.22);
 return g
 }
 let player=makeCar(chosen);scene.add(player);player.position.set(0,0,0);let velocity=0,steer=0;const keys={};let lastSend=0;
+// Load the licensed, detailed CLS 63S AMG model from the ZIP stored beside this page.
+let clsModelPromise=null;
+function loadCLSModel(){
+ if(!clsModelPromise)clsModelPromise=(async()=>{
+  const response=await fetch('./mercedes-_benz_cls_63s_amg.zip');
+  if(!response.ok)throw new Error('Не удалось загрузить архив Mercedes');
+  const zip=await JSZip.loadAsync(await response.arrayBuffer());
+  const gltf=JSON.parse(await zip.file('scene.gltf').async('string'));
+  const urls={};
+  for(const name of ['scene.bin',...(gltf.images||[]).map(i=>i.uri)]){
+   const entry=zip.file(name);if(!entry)continue;
+   const blob=await entry.async('blob');
+   urls[name]=URL.createObjectURL(blob);
+  }
+  gltf.buffers.forEach(b=>{if(urls[b.uri])b.uri=urls[b.uri]});
+  gltf.images.forEach(i=>{if(urls[i.uri])i.uri=urls[i.uri]});
+  const loader=new GLTFLoader();
+  return await new Promise((resolve,reject)=>loader.parse(JSON.stringify(gltf),'',g=>resolve(g.scene),reject));
+ })();
+ return clsModelPromise;
+}
+async function installCLSModel(target){
+ if(chosen!=='coupe'||target.userData.realCLS)return;
+ try{
+  const source=await loadCLSModel();
+  if(target!==player||chosen!=='coupe')return;
+  const model=source.clone(true);
+  model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;
+   if(o.material){const mats=Array.isArray(o.material)?o.material:[o.material];mats.forEach(m=>{if(/body_cls1|CLS_Glyanec/i.test(m.name)){m.color.set(0x090b10);m.metalness=.82;m.roughness=.22;m.needsUpdate=true}})}
+  }});
+  const dims=new THREE.Box3().setFromObject(model).getSize(new THREE.Vector3());
+  if(dims.x>dims.z)model.rotation.y=Math.PI/2;
+  let box=new THREE.Box3().setFromObject(model),size=box.getSize(new THREE.Vector3());
+  model.scale.setScalar(4.65/Math.max(size.x,size.z));
+  box.setFromObject(model);const center=box.getCenter(new THREE.Vector3());
+  model.position.set(-center.x,-box.min.y,-center.z);
+  target.clear();target.add(model);target.userData.realCLS=true;
+ }catch(err){console.error('CLS model load failed',err);document.querySelector('#status').textContent='● Ошибка загрузки модели'}
+}
+installCLSModel(player);
 function setKey(k,v){keys[k]=v}addEventListener('keydown',e=>{setKey(e.key.toLowerCase(),true);if(e.key==='r'||e.key==='R'){player.position.set(0,0,0);player.rotation.y=0;velocity=0}});addEventListener('keyup',e=>setKey(e.key.toLowerCase(),false));
 document.querySelectorAll('[data-key]').forEach(b=>{let k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();setKey(k,true)});['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>setKey(k,false)))});
-function rebuild(){scene.remove(player);player=makeCar(chosen);scene.add(player);player.position.set(0,0,0);velocity=0} 
+function rebuild(){scene.remove(player);player=makeCar(chosen);scene.add(player);player.position.set(0,0,0);velocity=0;if(chosen==='coupe')installCLSModel(player)} 
 function market(){let box=document.querySelector('#cars');box.innerHTML='';catalog.forEach(c=>{let row=document.createElement('div');row.className='carrow';let sw=document.createElement('div');sw.className='swatch';sw.style.background='#'+c.color.toString(16).padStart(6,'0');let info=document.createElement('div');info.innerHTML='<b>'+c.name+'</b><small>'+c.desc+' · '+c.speed+' км/ч</small>';let btn=document.createElement('button');let has=owned.has(c.id);btn.textContent=chosen===c.id?'Выбрана':has?'Выбрать':c.price.toLocaleString('ru-RU')+' CR';btn.disabled=chosen===c.id;btn.onclick=()=>{if(has){chosen=c.id;rebuild();market();save()}else if(credits>=c.price){credits-=c.price;owned.add(c.id);chosen=c.id;rebuild();market();save()}else btn.textContent='Не хватает CR'};row.append(sw,info,btn);box.append(row)})}
 document.querySelector('#marketBtn').onclick=()=>{market();document.querySelector('#market').style.display='block'};document.querySelector('#closeMarket').onclick=()=>document.querySelector('#market').style.display='none';
 const peers=new Map();let ws=null,playerId='local-'+Math.random().toString(36).slice(2);document.querySelector('#nick').textContent='ID: '+playerId.slice(-6);
