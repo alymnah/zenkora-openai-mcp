@@ -66,13 +66,13 @@ makeRoad(72,68,58,7,false,false);
 {
  const grassGeometry=new THREE.BufferGeometry();
  const bladeVertices=new Float32Array([
-  -.035,0,0, .035,0,0, -.018,.23,0,
-  .035,0,0, .018,.23,0, -.018,.23,0
+  -.045,0,0, .045,0,0, -.022,.30,0,
+  .045,0,0, .022,.30,0, -.022,.30,0
  ]);
  grassGeometry.setAttribute('position',new THREE.BufferAttribute(bladeVertices,3));
  grassGeometry.computeVertexNormals();
  const grassMaterial=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,vertexColors:true,side:THREE.DoubleSide});
- const count=mobileDevice?16000:36000;
+ const count=mobileDevice?26000:52000;
  const lawn=new THREE.InstancedMesh(grassGeometry,grassMaterial,count);
  const dummy=new THREE.Object3D(),color=new THREE.Color();
  let placed=0,attempts=0;
@@ -92,10 +92,10 @@ makeRoad(72,68,58,7,false,false);
   if(Math.abs(x+25)<3.9&&z> -87&&z< -9)continue;
   if(Math.abs(x-25)<3.9&&z>9&&z<87)continue;
   if(Math.abs(x)<8.5||Math.abs(z)<8.5)continue;
-  const h=.85+rnd()*1.05;
+  const h=1.0+rnd()*1.25;
   dummy.position.set(x,.035,z);
   dummy.rotation.set((rnd()-.5)*.22,rnd()*Math.PI*2,(rnd()-.5)*.28);
-  const scale=.75+rnd()*1.15;
+  const scale=.85+rnd()*1.25;
   dummy.scale.set(scale,h,scale);
   dummy.updateMatrix();
   lawn.setMatrixAt(placed,dummy.matrix);
