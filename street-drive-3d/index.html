@@ -62,6 +62,54 @@ makeRoad(-25,-48,78,7,true,false);
 makeRoad(25,48,78,7,true,false);
 makeRoad(72,68,58,7,false,false);
 
+// Realistic lawn: dense, varied grass blades, with road and sidewalk clearances.
+{
+ const grassGeometry=new THREE.BufferGeometry();
+ const bladeVertices=new Float32Array([
+  -.035,0,0, .035,0,0, -.018,.23,0,
+  .035,0,0, .018,.23,0, -.018,.23,0
+ ]);
+ grassGeometry.setAttribute('position',new THREE.BufferAttribute(bladeVertices,3));
+ grassGeometry.computeVertexNormals();
+ const grassMaterial=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,vertexColors:true,side:THREE.DoubleSide});
+ const count=mobileDevice?6500:14500;
+ const lawn=new THREE.InstancedMesh(grassGeometry,grassMaterial,count);
+ const dummy=new THREE.Object3D(),color=new THREE.Color();
+ let placed=0,attempts=0;
+ let seed=73129;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
+ while(placed<count&&attempts<count*5){
+  attempts++;
+  const x=(rnd()-.5)*216,z=(rnd()-.5)*216;
+  // Keep grass off the two avenues, five side streets and sidewalk strips.
+  if(Math.abs(z)<8.2||Math.abs(x)<8.2)continue;
+  if(Math.abs(x+48)<3.9&&z> -14&&z<64)continue;
+  if(Math.abs(x-48)<3.9&&z> -64&&z<14)continue;
+  if(Math.abs(z+48)<3.9&&x> -64&&x<14)continue;
+  if(Math.abs(z-48)<3.9&&x> -14&&x<64)continue;
+  if(Math.abs(x-72)<3.9&&z>39&&z<97)continue;
+  if(Math.abs(z-25)<3.9&&x> -87&&x< -9)continue;
+  if(Math.abs(z+25)<3.9&&x>9&&x<87)continue;
+  if(Math.abs(x+25)<3.9&&z> -87&&z< -9)continue;
+  if(Math.abs(x-25)<3.9&&z>9&&z<87)continue;
+  if(Math.abs(x)<8.5||Math.abs(z)<8.5)continue;
+  const h=.65+rnd()*.8;
+  dummy.position.set(x,.035,z);
+  dummy.rotation.set((rnd()-.5)*.22,rnd()*Math.PI*2,(rnd()-.5)*.28);
+  const scale=.55+rnd()*.9;
+  dummy.scale.set(scale,h,scale);
+  dummy.updateMatrix();
+  lawn.setMatrixAt(placed,dummy.matrix);
+  const hue=.265+rnd()*.045,sat=.48+rnd()*.32,light=.22+rnd()*.16;
+  color.setHSL(hue,sat,light);
+  lawn.setColorAt(placed,color);
+  placed++;
+ }
+ lawn.count=placed;
+ lawn.instanceMatrix.needsUpdate=true;
+ if(lawn.instanceColor)lawn.instanceColor.needsUpdate=true;
+ lawn.frustumCulled=false;
+ scene.add(lawn);
+}
 function cityBox(parent,w,h,d,color,x,y,z,rough=.8){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(color,rough));o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
 function addWindow(parent,x,y,z,w=1.05,h=1.25,front=true){
  const frame=mat(0x263642,.45),glass=new THREE.MeshStandardMaterial({color:0x9bd8ed,metalness:.62,roughness:.1,clearcoat:1,clearcoatRoughness:.06,reflectivity:1,emissive:0x244c60,emissiveIntensity:.22});
