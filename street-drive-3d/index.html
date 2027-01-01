@@ -39,7 +39,7 @@ const mobileDevice=matchMedia('(pointer:coarse)').matches||innerWidth<900;const 
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9ac4dc);scene.fog=new THREE.Fog(0x9ac4dc,65,220);
 const camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,300);
 scene.add(new THREE.HemisphereLight(0xdff2ff,0x59636c,2));const sun=new THREE.DirectionalLight(0xfff1d6,3.1);sun.position.set(-75,85,55);sun.target.position.set(0,0,0);sun.castShadow=true;sun.shadow.mapSize.set(mobileDevice?1024:cores>4?2048:1536,mobileDevice?1024:cores>4?2048:1536);sun.shadow.camera.left=-115;sun.shadow.camera.right=115;sun.shadow.camera.top=115;sun.shadow.camera.bottom=-115;sun.shadow.camera.near=1;sun.shadow.camera.far=220;sun.shadow.bias=-0.00018;sun.shadow.normalBias=.025;scene.add(sun,sun.target);const sunDisc=new THREE.Mesh(new THREE.SphereGeometry(5,24,16),new THREE.MeshBasicMaterial({color:0xffe7a3}));sunDisc.position.copy(sun.position);scene.add(sunDisc);
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(220,220),new THREE.MeshStandardMaterial({color:0x657b57,roughness:1}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(220,220),new THREE.MeshStandardMaterial({color:0x78b84f,roughness:1}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
 const mat=(c,r=.8)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
 const roadmat=mat(0x303941),lineMat=mat(0xe8dfad),buildingMats=[0x9daab4,0xd0b8a0,0x8399a8,0xb2b7bb].map(c=>mat(c));
 // Exactly two main roads and five smaller connecting streets.
@@ -64,7 +64,7 @@ makeRoad(72,68,58,7,false,false);
 
 function cityBox(parent,w,h,d,color,x,y,z,rough=.8){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(color,rough));o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
 function addWindow(parent,x,y,z,w=1.05,h=1.25,front=true){
- const frame=mat(0x263642,.45),glass=new THREE.MeshStandardMaterial({color:0x6c9eb5,metalness:.35,roughness:.18,emissive:0x152b38,emissiveIntensity:.35});
+ const frame=mat(0x263642,.45),glass=new THREE.MeshStandardMaterial({color:0x9bd8ed,metalness:.62,roughness:.1,clearcoat:1,clearcoatRoughness:.06,reflectivity:1,emissive:0x244c60,emissiveIntensity:.22});
  const pane=new THREE.Mesh(new THREE.BoxGeometry(w,h,.09),glass);pane.position.set(x,y,z);parent.add(pane);
  const bar=new THREE.Mesh(new THREE.BoxGeometry(w+.12,.09,.13),frame);bar.position.set(x,y-h/2,z+.05);parent.add(bar);
  const sill=new THREE.Mesh(new THREE.BoxGeometry(.08,h+.12,.12),frame);sill.position.set(x-w/2,y,z+.05);parent.add(sill);sill.clone().position.x=x+w/2;parent.add(sill.clone());
@@ -88,7 +88,7 @@ for(let x=-4;x<=4;x++)for(let z=-4;z<=4;z++){
 }
 // Sidewalks, street lamps and landscaped trees for a richer streetscape.
 {
- const sidewalk=mat(0x9b9d98,1),trunk=mat(0x594638),leaf=mat(0x315d3c,1),lamp=mat(0x26333a,.4),glow=new THREE.MeshStandardMaterial({color:0xffe5a2,emissive:0xffc45a,emissiveIntensity:1.2});
+ const sidewalk=mat(0xa9aaa0,1),trunk=mat(0x594638),leaf=mat(0x49a83d,1),lamp=mat(0x26333a,.4),glow=new THREE.MeshStandardMaterial({color:0xffe5a2,emissive:0xffc45a,emissiveIntensity:1.2});
  for(let k=-2;k<=2;k++)for(const side of [-1,1]){
   const walk=new THREE.Mesh(new THREE.PlaneGeometry(220,2.4),sidewalk);walk.rotation.x=-Math.PI/2;walk.position.set(0,.035,k*32+side*8);scene.add(walk);
  }
