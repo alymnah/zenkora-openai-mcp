@@ -238,7 +238,7 @@ part(new THREE.BoxGeometry(.48,.11,.035),mat(0xe9edf0),0,.7,-2.22);
 part(new THREE.BoxGeometry(.48,.11,.035),mat(0xe9edf0),0,.7,2.22);
 return g
 }
-let player=makeCar(chosen);scene.add(player);player.position.set(0,0,0);let velocity=0,steer=0;const keys={};let lastSend=0;
+let player=chosen==='coupe'?new THREE.Group():makeCar(chosen);scene.add(player);player.position.set(0,0,0);let velocity=0,steer=0;const keys={};let lastSend=0;document.querySelector('#status').textContent=chosen==='coupe'?'● Загрузка настоящего CLS 63 AMG...':'● Готово';
 // Load the licensed, detailed CLS 63S AMG model from the ZIP stored beside this page.
 let clsModelPromise=null;
 function loadCLSModel(){
@@ -289,13 +289,13 @@ async function installCLSModel(target){
   model.scale.setScalar(4.65/Math.max(size.x,size.z));
   box.setFromObject(model);const center=box.getCenter(new THREE.Vector3());
   model.position.set(-center.x,-box.min.y,-center.z);
-  target.clear();target.add(model);target.userData.realCLS=true;target.visible=true;
+  target.clear();target.add(model);target.userData.realCLS=true;target.visible=true;document.querySelector('#status').textContent='● Настоящий Mercedes CLS 63 AMG загружен';
  }catch(err){target.visible=true;console.error('CLS model load failed',err);document.querySelector('#status').textContent='● CLS не загрузился: '+(err?.message||'ошибка');say('Ошибка CLS: '+(err?.message||'проверь архив модели'))}
 }
 installCLSModel(player);
 function setKey(k,v){keys[k]=v}addEventListener('keydown',e=>{setKey(e.key.toLowerCase(),true);if(e.key==='r'||e.key==='R'){player.position.set(0,0,0);player.rotation.y=0;velocity=0}});addEventListener('keyup',e=>setKey(e.key.toLowerCase(),false));
 document.querySelectorAll('[data-key]').forEach(b=>{let k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();setKey(k,true)});['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>setKey(k,false)))});
-function rebuild(){scene.remove(player);player=makeCar(chosen);scene.add(player);player.position.set(0,0,0);velocity=0;if(chosen==='coupe')installCLSModel(player)} 
+function rebuild(){scene.remove(player);player=chosen==='coupe'?new THREE.Group():makeCar(chosen);scene.add(player);player.position.set(0,0,0);velocity=0;if(chosen==='coupe'){document.querySelector('#status').textContent='● Загрузка настоящего CLS 63 AMG...';installCLSModel(player)}} 
 function market(){let box=document.querySelector('#cars');box.innerHTML='';catalog.forEach(c=>{let row=document.createElement('div');row.className='carrow';let sw=document.createElement('div');sw.className='swatch';sw.style.background='#'+c.color.toString(16).padStart(6,'0');let info=document.createElement('div');info.innerHTML='<b>'+c.name+'</b><small>'+c.desc+' · '+c.speed+' км/ч</small>';let btn=document.createElement('button');let has=owned.has(c.id);btn.textContent=chosen===c.id?'Выбрана':has?'Выбрать':c.price.toLocaleString('ru-RU')+' CR';btn.disabled=chosen===c.id;btn.onclick=()=>{if(has){chosen=c.id;rebuild();market();save()}else if(credits>=c.price){credits-=c.price;owned.add(c.id);chosen=c.id;rebuild();market();save()}else btn.textContent='Не хватает CR'};row.append(sw,info,btn);box.append(row)})}
 document.querySelector('#marketBtn').onclick=()=>{market();document.querySelector('#market').style.display='block'};document.querySelector('#closeMarket').onclick=()=>document.querySelector('#market').style.display='none';
 const peers=new Map();let ws=null,playerId='local-'+Math.random().toString(36).slice(2);document.querySelector('#nick').textContent='ID: '+playerId.slice(-6);
